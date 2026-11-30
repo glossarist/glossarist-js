@@ -112,12 +112,18 @@ export {
   emitPerConceptFiles,
   OUTPUT_FORMATS,
   PER_CONCEPT_FORMATS,
+  UNITS_OUTPUT_FORMATS,
+  UNITS_PER_CONCEPT_FORMATS,
+  UNITS_CSV_COLUMNS,
+  unitsToCsv,
+  unitsNodeToTurtle,
   type CsvOptions,
   type TbxOptions,
   type ConceptTurtleOptions,
   type OutputFormat,
   type OutputSet,
   type EmitOutputSetOptions,
+  type UnitsCsvOptions,
 } from './output/index.js';
 
 export {

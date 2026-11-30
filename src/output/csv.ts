@@ -41,7 +41,9 @@ export interface CsvOptions {
   conceptUriPrefix?: string;
 }
 
-function csvEscape(value: string): string {
+// RFC 4180 escaping — shared with the units CSV projection (same wire
+// contract: quoted cells, "" escapes).
+export function csvEscape(value: string): string {
   if (/[",\r\n]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`;
   }
@@ -52,7 +54,7 @@ function joinLines(items: ReadonlyArray<string | null | undefined>): string {
   return items.filter((s): s is string => typeof s === 'string' && s.length > 0).join('\n');
 }
 
-function joinSemicolons(items: ReadonlyArray<string | null | undefined>): string {
+export function joinSemicolons(items: ReadonlyArray<string | null | undefined>): string {
   return items.filter((s): s is string => typeof s === 'string' && s.length > 0).join('; ');
 }
 

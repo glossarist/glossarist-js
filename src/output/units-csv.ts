@@ -24,6 +24,7 @@ import {
   unitsSources,
 } from '../rdf/units-node.js';
 import { csvEscape, joinSemicolons } from './csv.js';
+import { stripTrailingSlashes } from '../utils/strings.js';
 
 export const UNITS_CSV_COLUMNS = Object.freeze([
   'termid',
@@ -79,7 +80,7 @@ function unitsRowCells(entry: UnitsEntry, lang: string, options: UnitsCsvOptions
     (options.conceptUriPrefix != null
       ? `${options.conceptUriPrefix}${id}`
       : options.uriBase && options.registerId
-        ? `${options.uriBase.replace(/\/+$/, '')}/${options.registerId}/concept/${id}`
+        ? `${stripTrailingSlashes(options.uriBase)}/${options.registerId}/concept/${id}`
         : '');
 
   return [

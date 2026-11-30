@@ -285,7 +285,11 @@ describe('emitOutputSet — units/quantity register', () => {
       { '@language': 'fra', '@value': 'ampère' },
     ]);
     assert.deepEqual(ampere['gloss:hasStatus'], { '@id': 'gloss:status/valid' });
-    assert.ok(JSON.stringify(ampere['skos:exactMatch']).includes('http://qudt.org/vocab/unit/A'));
+    const exactMatches = ampere['skos:exactMatch'] as ReadonlyArray<Record<string, string>>;
+    assert.ok(
+      exactMatches.some((m) => m['@id'] === 'http://qudt.org/vocab/unit/A'),
+      'the qudt.org exact-match IRI must round-trip as an exact node',
+    );
     // The localizations mirror is an ingest-compat field, not RDF — never
     // re-emitted into the RDF projections.
     assert.equal(ampere['localizations'], undefined);

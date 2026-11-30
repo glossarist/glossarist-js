@@ -126,6 +126,30 @@ export {
   type UnitsCsvOptions,
 } from './output/index.js';
 
+// Semantic search client (ROADMAP 2.4 P1; glossarist/glossarist-server#32)
+// for the glossarist-server GET /v1/search endpoint. Types are exported
+// statically (type-only imports are erased, so they cost the bundle
+// nothing); the client module itself loads through a dynamic import so
+// browser bundles that never call search() don't carry it — the same
+// pattern as BibliographyData.fromRelaton's lazy relaton import. For a
+// static import use the `glossarist/search` subpath.
+import type { SearchOptions, SearchResult } from './search/client.js';
+export type {
+  SearchHit,
+  SearchHitProvenance,
+  SearchOptions,
+  SearchResult,
+  SemanticSearchResult,
+  KeywordSearchResult,
+} from './search/client.js';
+export function search(
+  endpoint: string,
+  query: string,
+  opts: SearchOptions = {},
+): Promise<SearchResult> {
+  return import('./search/client.js').then((m) => m.requestSearch(endpoint, query, opts));
+}
+
 export {
   ENTITY_DIRECTORIES,
   ENTITY_TYPES,

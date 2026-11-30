@@ -68,3 +68,23 @@ export { writeTurtleSync } from './write-turtle-sync.js';
 // break browser bundles. Importing 'glossarist/rdf' alone is browser-safe.
 export { quadSectionsToClassInstances } from './sections-builder.js';
 export { provenanceToQuads } from './provenance-emitter.js';
+// Units/quantities wire-node layer (ROADMAP 2.4 P3): the deployed tenant
+// JSON-LD shape → quads, for the output-set units projection.
+export {
+  QUDT_SCHEMA_NS,
+  UNITS_PREFIXES,
+  UNITS_ITEM_TYPES,
+  isUnitsEntry,
+  unitsNodeToQuads,
+  unitsIdentifier,
+  unitsStatus,
+  unitsSymbol,
+  unitsNotations,
+  unitsLanguages,
+  unitsLabels,
+  unitsAltLabels,
+  unitsQuantityKinds,
+  unitsDimensionVector,
+  unitsSources,
+  type UnitsEntry,
+} from './units-node.js';

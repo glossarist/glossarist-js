@@ -50,6 +50,18 @@ describe('buildSearchUrl', () => {
     );
   });
 
+  it('strips runs of trailing slashes in linear time (js/polynomial-redos regression)', () => {
+    const slashes = '/'.repeat(200_000);
+    assert.equal(
+      buildSearchUrl(`https://vocab.example.org${slashes}`, 'q'),
+      'https://vocab.example.org/v1/search?q=q',
+    );
+    assert.equal(
+      buildSearchUrl(`https://vocab.example.org/v1/search${slashes}`, 'q'),
+      'https://vocab.example.org/v1/search?q=q',
+    );
+  });
+
   it('accepts an endpoint that already points at the search route', () => {
     assert.equal(
       buildSearchUrl('https://vocab.example.org/v1/search', 'measuring'),

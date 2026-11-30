@@ -128,6 +128,15 @@ function requireQuery(query: string): string {
   return query.trim();
 }
 
+/** Linear-time trailing-slash trim. A regex (`/\/+$/`) on uncontrolled
+ * endpoint input is polynomial on strings of repeated slashes
+ * (CodeQL js/polynomial-redos), so this is done by hand. */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
 /**
  * Builds the request URL against a glossarist-server deployment. The
  * endpoint may be the deployment base (`https://host`) or already point
@@ -141,11 +150,11 @@ export function buildSearchUrl(endpoint: string, query: string, opts: SearchOpti
   const q = requireQuery(query);
   let url: URL;
   try {
-    url = new URL(endpoint.replace(/\/+$/, ''));
+    url = new URL(stripTrailingSlashes(endpoint));
   } catch {
     throw new InvalidInputError(`endpoint is not a valid absolute URL: ${endpoint}`);
   }
-  const path = url.pathname.replace(/\/+$/, '');
+  const path = stripTrailingSlashes(url.pathname);
   if (!path.endsWith(SEARCH_PATH)) {
     url.pathname = `${path}${SEARCH_PATH}`;
   }

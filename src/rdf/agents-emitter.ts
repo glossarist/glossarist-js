@@ -17,12 +17,13 @@
 
 import { namedNode, literal, quad } from './terms.js';
 import { PREFIXES } from './prefixes.js';
-import { RDF_TYPE } from './curie.js';
+import { RDF_TYPE, RDFS_LABEL } from './curie.js';
 
 const PROV_NS    = PREFIXES.prov;
 const FOAF_NS    = PREFIXES.foaf ?? 'http://xmlns.com/foaf/0.1/';
 const DCTERMS_NS = PREFIXES.dcterms;
 const RDFS_NS    = PREFIXES.rdfs;
+const SKOS_NS    = PREFIXES.skos;
 
 const PROV = {
   Person: `${PROV_NS}Person`,
@@ -184,5 +185,52 @@ export function* agentsToQuads(agents: readonly AgentInput[], options: { orgBase
         yield quad(org, namedNode(FOAF.name), literal(a.organization));
       }
     }
+  }
+}
+
+// Canonical labels for the scheme and its members, mirroring
+// ontologies/taxonomies/agent-role.ttl's skos:prefLabel values. Like the
+// member IRIs above, these are canonical ontology identity, not
+// deployment configuration (CLAUDE.md rule 4).
+const AGENT_ROLE_SCHEME_LABEL = 'Agent Role';
+const AGENT_ROLE_MEMBER_LABELS: Readonly<Record<AgentRoleName, string>> = {
+  contributor: 'contributor',
+  maintainer: 'maintainer',
+  publisher: 'publisher',
+};
+
+/**
+ * Emits the closed agent-role SKOS ConceptScheme itself (concept-model
+ * ontologies/taxonomies/agent-role.ttl, concept-model#105): the scheme
+ * node, the three member concepts, skos:inScheme back-links on members
+ * and skos:hasTopConcept links from the scheme. Same scheme shape as
+ * vocabularySchemeToQuads emits for the enumeration vocabularies.
+ *
+ * Gap 6 of #159: agentsToQuads references the member IRIs via
+ * gloss:agentRole, but the scheme itself was left as a caller concern
+ * ("constructible from the exported constants"). Call this alongside
+ * agentsToQuads and agents.ttl is self-contained — no hand-building.
+ *
+ * Takes no input and touches no deployment configuration: everything
+ * derives from the exported AGENT_ROLE_* constants plus the canonical
+ * labels, so output is deterministic across calls and across callers.
+ * The emitted quads are disjoint from agentsToQuads' instance data (the
+ * gloss:agentRole link uses the scheme IRI as predicate, the scheme
+ * emission uses it only as subject/object), so merging both into one
+ * graph duplicates nothing.
+ */
+export function* agentsSchemeToQuads() {
+  const schemeSubject = namedNode(AGENT_ROLE_SCHEME);
+
+  yield quad(schemeSubject, namedNode(RDF_TYPE), namedNode(`${SKOS_NS}ConceptScheme`));
+  yield quad(schemeSubject, namedNode(RDFS_LABEL), literal(AGENT_ROLE_SCHEME_LABEL, 'en'));
+
+  for (const [name, iri] of Object.entries(AGENT_ROLE_IRIS) as ReadonlyArray<[AgentRoleName, string]>) {
+    const memberSubject = namedNode(iri);
+
+    yield quad(memberSubject, namedNode(RDF_TYPE), namedNode(`${SKOS_NS}Concept`));
+    yield quad(memberSubject, namedNode(RDFS_LABEL), literal(AGENT_ROLE_MEMBER_LABELS[name], 'en'));
+    yield quad(memberSubject, namedNode(`${SKOS_NS}inScheme`), schemeSubject);
+    yield quad(schemeSubject, namedNode(`${SKOS_NS}hasTopConcept`), memberSubject);
   }
 }

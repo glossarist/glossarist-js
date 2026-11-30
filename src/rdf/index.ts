@@ -45,6 +45,7 @@ export { buildActivityIri, buildActivityToQuads } from './build-activity-emitter
 export {
   agentsFromContributors,
   agentsToQuads,
+  agentsSchemeToQuads,
   slugify,
   agentRoleIri,
   AGENT_ROLE_SCHEME,

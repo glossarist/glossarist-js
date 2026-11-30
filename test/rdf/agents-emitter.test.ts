@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {
   agentsFromContributors,
   agentsToQuads,
+  agentsSchemeToQuads,
   agentRoleIri,
   AGENT_ROLE_SCHEME,
   AGENT_ROLE_PREDICATE,
@@ -20,6 +21,12 @@ import {
 const AGENT_BASE = 'https://example.org/agent';
 const ORG_BASE = 'https://example.org/org';
 const DCTERMS_DESCRIPTION = 'http://purl.org/dc/terms/description';
+const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
+const RDFS_LABEL = 'http://www.w3.org/2000/01/rdf-schema#label';
+const SKOS_CONCEPT_SCHEME = 'http://www.w3.org/2004/02/skos/core#ConceptScheme';
+const SKOS_CONCEPT = 'http://www.w3.org/2004/02/skos/core#Concept';
+const SKOS_IN_SCHEME = 'http://www.w3.org/2004/02/skos/core#inScheme';
+const SKOS_HAS_TOP_CONCEPT = 'http://www.w3.org/2004/02/skos/core#hasTopConcept';
 
 interface ContributorLike { name: string; role?: string }
 
@@ -118,5 +125,96 @@ describe('agentsToQuads role emission', () => {
     const turtle = writeTurtleSync(quadsFor([{ name: 'Jane Doe', role: 'Senior Editor' }]));
     assert.ok(turtle.includes('<http://purl.org/dc/terms/description> "Senior Editor"'));
     assert.ok(!turtle.includes('<https://www.glossarist.org/ontologies/agentRole>'));
+  });
+});
+
+// Triple-level key for dedup/ordering checks (all objects here are
+// named nodes or plain literals, so .value is unambiguous for this file).
+function quadKey(q: { subject: { value: string }; predicate: { value: string }; object: { value: string } }) {
+  return `${q.subject.value}|${q.predicate.value}|${q.object.value}`;
+}
+
+describe('agentsSchemeToQuads', () => {
+  it('emits the skos:ConceptScheme node with its canonical label', () => {
+    const quads = collectQuads(agentsSchemeToQuads());
+    assert.ok(quads.some(q =>
+      q.subject.value === AGENT_ROLE_SCHEME
+      && q.predicate.value === RDF_TYPE
+      && q.object.value === SKOS_CONCEPT_SCHEME));
+    assert.ok(quads.some(q =>
+      q.subject.value === AGENT_ROLE_SCHEME
+      && q.predicate.value === RDFS_LABEL
+      && q.object.value === 'Agent Role'));
+    // Name-as-scheme convention: the scheme node is never the predicate
+    // of its own scheme quads (the gloss:agentRole link role belongs to
+    // instance data from agentsToQuads).
+    assert.ok(!quads.some(q => q.predicate.value === AGENT_ROLE_PREDICATE));
+  });
+
+  it('emits all three members: skos:Concept + label + inScheme + hasTopConcept', () => {
+    const quads = collectQuads(agentsSchemeToQuads());
+    for (const [name, iri] of Object.entries(AGENT_ROLE_IRIS)) {
+      assert.ok(quads.some(q =>
+        q.subject.value === iri && q.predicate.value === RDF_TYPE && q.object.value === SKOS_CONCEPT),
+        `expected ${name} typed skos:Concept`);
+      assert.ok(quads.some(q =>
+        q.subject.value === iri && q.predicate.value === RDFS_LABEL && q.object.value === name),
+        `expected rdfs:label "${name}"`);
+      assert.ok(quads.some(q =>
+        q.subject.value === iri && q.predicate.value === SKOS_IN_SCHEME && q.object.value === AGENT_ROLE_SCHEME),
+        `expected ${name} skos:inScheme the scheme`);
+      assert.ok(quads.some(q =>
+        q.subject.value === AGENT_ROLE_SCHEME && q.predicate.value === SKOS_HAS_TOP_CONCEPT && q.object.value === iri),
+        `expected skos:hasTopConcept pointing at ${name}`);
+    }
+    // 2 scheme quads + 3 members × 4 quads — no extras.
+    assert.equal(quads.length, 14);
+  });
+
+  it('coexists with agentsToQuads instance data without duplicate triples', () => {
+    const agents = agentsFromContributors([
+      { name: 'Ronald Tse', role: 'maintainer' },
+      { name: 'Jane Doe', role: 'Senior Editor' },
+    ], AGENT_BASE);
+    const instanceQuads = collectQuads(agentsToQuads(agents, { orgBase: ORG_BASE }));
+    const schemeQuads = collectQuads(agentsSchemeToQuads());
+    const merged = [...instanceQuads, ...schemeQuads];
+    // Disjoint populations: merging emits no triple twice.
+    assert.equal(new Set(merged.map(quadKey)).size, merged.length);
+    // The typed role link from #159 still resolves into the same graph…
+    assert.ok(merged.some(q =>
+      q.subject.value === `${AGENT_BASE}/ronald-tse`
+      && q.predicate.value === AGENT_ROLE_PREDICATE
+      && q.object.value === AGENT_ROLE_IRIS.maintainer));
+    // …and the scheme the link points into is now present alongside it.
+    assert.ok(merged.some(q =>
+      q.subject.value === AGENT_ROLE_SCHEME
+      && q.predicate.value === RDF_TYPE
+      && q.object.value === SKOS_CONCEPT_SCHEME));
+  });
+
+  it('is deterministic across repeated calls with no internal duplication', () => {
+    const first = collectQuads(agentsSchemeToQuads());
+    const second = collectQuads(agentsSchemeToQuads());
+    assert.deepEqual(first.map(quadKey), second.map(quadKey));
+    assert.equal(new Set(first.map(quadKey)).size, first.length);
+  });
+
+  it('renders a self-contained scheme in Turtle', () => {
+    const turtle = writeTurtleSync(collectQuads(agentsSchemeToQuads()));
+    assert.ok(turtle.includes(
+      `<${AGENT_ROLE_SCHEME}> a <${SKOS_CONCEPT_SCHEME}>`,
+    ), `expected the ConceptScheme type triple in Turtle:\n${turtle}`);
+    assert.ok(turtle.includes(`<${SKOS_HAS_TOP_CONCEPT}> <${AGENT_ROLE_IRIS.contributor}>`));
+    assert.ok(turtle.includes(`"Agent Role"@en`));
+    // One Turtle block per member: typed, labelled, inScheme'd back.
+    const blocks = turtle.split('\n\n').map(b => b.trim()).filter(Boolean);
+    for (const [name, iri] of Object.entries(AGENT_ROLE_IRIS)) {
+      const block = blocks.find(b => b.startsWith(`<${iri}> `));
+      assert.ok(block, `expected a Turtle block for ${name}:\n${turtle}`);
+      assert.ok(block.includes(`<${SKOS_IN_SCHEME}> <${AGENT_ROLE_SCHEME}>`),
+        `expected ${iri} skos:inScheme in Turtle:\n${turtle}`);
+      assert.ok(block.includes(`"${name}"@en`), `expected label "${name}" in Turtle:\n${turtle}`);
+    }
   });
 });

@@ -5,6 +5,15 @@
 // with foaf:name, optional foaf:mbox (mailto link), rdfs:seeAlso (url).
 // Their organization (when provided) becomes a foaf:Organization +
 // prov:Organization, and the person is linked via prov:actedOnBehalfOf.
+//
+// Role handling: Contributor#role is free text in site-config. When it
+// names a member of the closed agent-role taxonomy (concept-model#105,
+// ontologies/taxonomies/agent-role.ttl — contributor / maintainer /
+// publisher), the role is ALSO emitted as a gloss:agentRole IRI — the
+// owl:ObjectProperty the concept-model shapes bind sh:valuesFrom to.
+// The dcterms:description literal stays in every case so existing
+// consumers keep working; unmatched free text degrades honestly to
+// description only — no roles are invented.
 
 import { namedNode, literal, quad } from './terms.js';
 import { PREFIXES } from './prefixes.js';
@@ -36,6 +45,44 @@ const RDFS = {
 
 // No hardcoded default agent/org base URIs. Callers MUST pass agentBase
 // explicitly so agent IRIs reflect the consumer's domain.
+
+// ── Agent-role taxonomy (canonical ontology identity, not deployment
+// config — see concept-model ontologies/taxonomies/agent-role.ttl,
+// landed in concept-model#105). Three-member closed SKOS ConceptScheme:
+// contributor (supplied content), maintainer (governs the register),
+// publisher (issues the register). IRIs mirror the .ttl exactly.
+//
+// gloss:agentRole (the object property linking an Agent to a scheme
+// member, sh:valuesFrom-bound in glossarist.shacl.ttl) shares its IRI
+// with the scheme itself — concept-model's name-as-scheme convention
+// (gloss:completeness precedent). The vendored context predates #105,
+// so the constant is declared here rather than read from the generated
+// PRED; same forward-compatible pattern as PRESENCE_NS/COUNT_NS.
+export const AGENT_ROLE_SCHEME = 'https://www.glossarist.org/ontologies/agentRole';
+export const AGENT_ROLE_PREDICATE = AGENT_ROLE_SCHEME;
+export const AGENT_ROLE_IRIS = {
+  contributor: `${AGENT_ROLE_SCHEME}/contributor`,
+  maintainer: `${AGENT_ROLE_SCHEME}/maintainer`,
+  publisher: `${AGENT_ROLE_SCHEME}/publisher`,
+} as const;
+export type AgentRoleName = keyof typeof AGENT_ROLE_IRIS;
+
+const AGENT_ROLE_BY_TOKEN: ReadonlyMap<string, string> = new Map(
+  (Object.entries(AGENT_ROLE_IRIS) as ReadonlyArray<[AgentRoleName, string]>)
+    .map(([name, iri]) => [name, iri]),
+);
+
+/**
+ * Resolve a free-text contributor role to its agent-role taxonomy IRI.
+ * Matching is trimmed and case-insensitive against the three scheme
+ * members (contributor, maintainer, publisher). Anything else —
+ * "Senior Editor", "Reviewer" — returns undefined: callers keep the
+ * value as dcterms:description free text. No roles are invented.
+ */
+export function agentRoleIri(role: string | null | undefined): string | undefined {
+  if (role == null) return undefined;
+  return AGENT_ROLE_BY_TOKEN.get(String(role).trim().toLowerCase());
+}
 
 export interface Contributor {
   name: string;
@@ -114,6 +161,13 @@ export function* agentsToQuads(agents: readonly AgentInput[], options: { orgBase
     }
     if (a.role) {
       yield quad(person, namedNode(DCTERMS.description), literal(a.role));
+      // Typed role alongside the literal (backward compat): when the
+      // free text names an agent-role taxonomy member, emit the
+      // gloss:agentRole IRI the concept-model shapes expect.
+      const roleIri = agentRoleIri(a.role);
+      if (roleIri) {
+        yield quad(person, namedNode(AGENT_ROLE_PREDICATE), namedNode(roleIri));
+      }
     }
 
     if (a.organization) {

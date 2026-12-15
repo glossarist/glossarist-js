@@ -5,6 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 JavaScript SDK for reading and writing [Glossarist](https://github.com/glossarist) GCR packages — manages terminology concepts with rich domain models, bidirectional YAML serialization, validation, and cross-reference resolution.
+> **Documentation:** <https://www.glossarist.org/docs/software/glossarist-js> — part of the [Glossarist suite](https://www.glossarist.org/docs/software/) (8 products, one concept model).
+
 
 ## Install
 

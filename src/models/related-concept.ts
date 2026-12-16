@@ -1,6 +1,8 @@
 import { GlossaristModel } from './base.js';
 import { ConceptRef } from './concept-ref.js';
 import type { ConceptRefJson } from './concept-ref.js';
+import { Citation } from './citation.js';
+import type { CitationJson } from './citation.js';
 import type { LocalizedString } from './generic-member.js';
 
 export const RELATIONSHIP_TYPES: ReadonlyArray<string> = Object.freeze([
@@ -56,6 +58,11 @@ export interface RelatedConceptJson {
    * it is data.
    */
   target?: string | null;
+  /** Links a citation reference back to the source entry (JSON-LD gl:sourceId). */
+  sourceId?: string | null;
+  source_id?: string | null;
+  /** Embedded citation data for cite-ref references (JSON-LD gl:citation). */
+  citation?: CitationJson | Citation | null;
 }
 
 export class RelatedConcept extends GlossaristModel {
@@ -63,6 +70,8 @@ export class RelatedConcept extends GlossaristModel {
   readonly content: LocalizedString | null;
   readonly ref: ConceptRef | null;
   readonly target: string | null;
+  readonly sourceId: string | null;
+  readonly citation: Citation | null;
 
   constructor(data: RelatedConceptJson = {}) {
     super();
@@ -74,6 +83,12 @@ export class RelatedConcept extends GlossaristModel {
         : new ConceptRef(data.ref)
       : null;
     this.target = data.target ?? null;
+    this.sourceId = data.sourceId ?? data.source_id ?? null;
+    this.citation = data.citation
+      ? data.citation instanceof Citation
+        ? data.citation
+        : new Citation(data.citation)
+      : null;
   }
 
   /**
@@ -91,6 +106,8 @@ export class RelatedConcept extends GlossaristModel {
     if (this.content != null) obj.content = this.content;
     if (this.ref != null) obj.ref = this.ref.toJSON();
     if (this.target != null) obj.target = this.target;
+    if (this.sourceId != null) obj.sourceId = this.sourceId;
+    if (this.citation != null) obj.citation = this.citation.toJSON();
     return obj;
   }
 

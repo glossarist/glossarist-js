@@ -72,11 +72,11 @@ describe('PartitiveHyperedge RDF shape — cross-repo contract', () => {
     ));
   });
 
-  it('emits gloss:hasPartitive as a named node per partitive member', () => {
+  it('emits gloss:hasMember as a named node per partitive member', () => {
     const concept = new Concept({ id: '112-02-09', partitiveRelations: [makeRelation()] });
     const quads = quadsFor(concept);
     const partQuads = quads.filter(q =>
-      q.predicate.value === 'https://www.glossarist.org/ontologies/hasPartitive',
+      q.predicate.value === 'https://www.glossarist.org/ontologies/hasMember',
     );
     assert.equal(partQuads.length, 2);
     const targets = partQuads.map(q => q.object.value).sort();

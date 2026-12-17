@@ -49,6 +49,9 @@ export const PRED = {
     "Locality": "https://www.glossarist.org/ontologies/Locality",
     "DatasetRegister": "https://www.glossarist.org/ontologies/DatasetRegister",
     "Section": "https://www.glossarist.org/ontologies/Section",
+    "Agent": "https://www.glossarist.org/ontologies/Agent",
+    "Person": "https://www.glossarist.org/ontologies/Person",
+    "Organization": "https://www.glossarist.org/ontologies/Organization",
     "identifier": "https://www.glossarist.org/ontologies/identifier",
     "uri": "https://www.glossarist.org/ontologies/uri",
     "hasLocalization": "https://www.glossarist.org/ontologies/hasLocalization",
@@ -123,6 +126,24 @@ export const PRED = {
     "characteristic": "https://www.glossarist.org/ontologies/characteristic",
     "notes": "https://www.glossarist.org/ontologies/hasNote",
     "definition_type": "https://www.glossarist.org/ontologies/hasDefinitionType",
+    "RecognizedEntity": "https://www.glossarist.org/ontologies/RecognizedEntity",
+    "Attestation": "https://www.glossarist.org/ontologies/Attestation",
+    "entityName": "https://www.glossarist.org/ontologies/entityName",
+    "entityType": "https://www.glossarist.org/ontologies/entityType",
+    "entityIdentifier": "https://www.glossarist.org/ontologies/entityIdentifier",
+    "entityCountry": "https://www.glossarist.org/ontologies/entityCountry",
+    "entityStatus": "https://www.glossarist.org/ontologies/entityStatus",
+    "entityValidFrom": "https://www.glossarist.org/ontologies/entityValidFrom",
+    "entityValidTo": "https://www.glossarist.org/ontologies/entityValidTo",
+    "recognizedRole": "https://www.glossarist.org/ontologies/recognizedRole",
+    "hasAttestation": "https://www.glossarist.org/ontologies/hasAttestation",
+    "attestationCredential": "https://www.glossarist.org/ontologies/attestationCredential",
+    "proofSuite": "https://www.glossarist.org/ontologies/proofSuite",
+    "attestationValidFrom": "https://www.glossarist.org/ontologies/attestationValidFrom",
+    "attestationValidTo": "https://www.glossarist.org/ontologies/attestationValidTo",
+    "statusList": "https://www.glossarist.org/ontologies/statusList",
+    "attestationSource": "https://www.glossarist.org/ontologies/attestationSource",
+    "recordedAt": "https://www.glossarist.org/ontologies/recordedAt",
     "provides": "https://www.glossarist.org/ontologies/provides",
     "provided_by": "https://www.glossarist.org/ontologies/providedBy",
     "refType": "https://www.glossarist.org/ontologies/refType",
@@ -215,6 +236,58 @@ export const PRED = {
     "hasChildSection": "https://www.glossarist.org/ontologies/hasChildSection",
     "hasParentSection": "https://www.glossarist.org/ontologies/hasParentSection",
     "sectionOrdering": "https://www.glossarist.org/ontologies/sectionOrdering",
+    "agentName": "https://www.glossarist.org/ontologies/agentName",
+    "agentRole": "https://www.glossarist.org/ontologies/agentRole",
+    "agentEmail": "https://www.glossarist.org/ontologies/agentEmail",
+    "agentUri": "https://www.glossarist.org/ontologies/agentUri",
+    "hasAffiliation": "https://www.glossarist.org/ontologies/hasAffiliation",
+    "Unit": "https://www.glossarist.org/ontologies/Unit",
+    "QuantityKind": "https://www.glossarist.org/ontologies/QuantityKind",
+    "UnitPrefix": "https://www.glossarist.org/ontologies/UnitPrefix",
+    "Dimension": "https://www.glossarist.org/ontologies/Dimension",
+    "UnitFactor": "https://www.glossarist.org/ontologies/UnitFactor",
+    "UnitConversion": "https://www.glossarist.org/ontologies/UnitConversion",
+    "Scale": "https://www.glossarist.org/ontologies/Scale",
+    "UnitSystem": "https://www.glossarist.org/ontologies/UnitSystem",
+    "unitsId": "https://www.glossarist.org/ontologies/unitsId",
+    "symbol": "https://www.glossarist.org/ontologies/symbol",
+    "quantityType": "https://www.glossarist.org/ontologies/quantityType",
+    "prefixBase": "https://www.glossarist.org/ontologies/prefixBase",
+    "prefixPower": "https://www.glossarist.org/ontologies/prefixPower",
+    "hasQuantityKind": "https://www.glossarist.org/ontologies/hasQuantityKind",
+    "applicablePrefix": "https://www.glossarist.org/ontologies/applicablePrefix",
+    "applicableUnit": "https://www.glossarist.org/ontologies/applicableUnit",
+    "hasDimension": "https://www.glossarist.org/ontologies/hasDimension",
+    "hasExternalReference": "https://www.glossarist.org/ontologies/hasExternalReference",
+    "hasCompositionPart": "https://www.glossarist.org/ontologies/hasCompositionPart",
+    "hasSiDerivedBase": "https://www.glossarist.org/ontologies/hasSiDerivedBase",
+    "hasConversion": "https://www.glossarist.org/ontologies/hasConversion",
+    "hasScale": "https://www.glossarist.org/ontologies/hasScale",
+    "inUnitSystem": "https://www.glossarist.org/ontologies/inUnitSystem",
+    "factorUnit": "https://www.glossarist.org/ontologies/factorUnit",
+    "factorPrefix": "https://www.glossarist.org/ontologies/factorPrefix",
+    "equivalenceClass": "https://www.glossarist.org/ontologies/equivalenceClass",
+    "isPrefixed": "https://www.glossarist.org/ontologies/isPrefixed",
+    "power": "https://www.glossarist.org/ontologies/power",
+    "conversionFactor": "https://www.glossarist.org/ontologies/conversionFactor",
+    "conversionOffset": "https://www.glossarist.org/ontologies/conversionOffset",
+    "acceptable": "https://www.glossarist.org/ontologies/acceptable",
+    "scaleContinuous": "https://www.glossarist.org/ontologies/scaleContinuous",
+    "scaleOrdered": "https://www.glossarist.org/ontologies/scaleOrdered",
+    "scaleLogarithmic": "https://www.glossarist.org/ontologies/scaleLogarithmic",
+    "scaleInterval": "https://www.glossarist.org/ontologies/scaleInterval",
+    "scaleRatio": "https://www.glossarist.org/ontologies/scaleRatio",
+    "scaleOperation": "https://www.glossarist.org/ontologies/scaleOperation",
+    "dimensionless": "https://www.glossarist.org/ontologies/dimensionless",
+    "dimensionLength": "https://www.glossarist.org/ontologies/dimensionLength",
+    "dimensionMass": "https://www.glossarist.org/ontologies/dimensionMass",
+    "dimensionTime": "https://www.glossarist.org/ontologies/dimensionTime",
+    "dimensionElectricCurrent": "https://www.glossarist.org/ontologies/dimensionElectricCurrent",
+    "dimensionThermodynamicTemperature": "https://www.glossarist.org/ontologies/dimensionThermodynamicTemperature",
+    "dimensionAmountOfSubstance": "https://www.glossarist.org/ontologies/dimensionAmountOfSubstance",
+    "dimensionLuminousIntensity": "https://www.glossarist.org/ontologies/dimensionLuminousIntensity",
+    "dimensionPlaneAngle": "https://www.glossarist.org/ontologies/dimensionPlaneAngle",
+    "dimensionCurrency": "https://www.glossarist.org/ontologies/dimensionCurrency",
     "$ns": "https://www.glossarist.org/ontologies/",
   } as const,
 
@@ -344,6 +417,9 @@ export type Predicate =
   | "https://www.glossarist.org/ontologies/Locality"
   | "https://www.glossarist.org/ontologies/DatasetRegister"
   | "https://www.glossarist.org/ontologies/Section"
+  | "https://www.glossarist.org/ontologies/Agent"
+  | "https://www.glossarist.org/ontologies/Person"
+  | "https://www.glossarist.org/ontologies/Organization"
   | "https://www.glossarist.org/ontologies/identifier"
   | "https://www.glossarist.org/ontologies/uri"
   | "https://www.glossarist.org/ontologies/hasLocalization"
@@ -418,6 +494,24 @@ export type Predicate =
   | "https://www.glossarist.org/ontologies/characteristic"
   | "https://www.glossarist.org/ontologies/hasNote"
   | "https://www.glossarist.org/ontologies/hasDefinitionType"
+  | "https://www.glossarist.org/ontologies/RecognizedEntity"
+  | "https://www.glossarist.org/ontologies/Attestation"
+  | "https://www.glossarist.org/ontologies/entityName"
+  | "https://www.glossarist.org/ontologies/entityType"
+  | "https://www.glossarist.org/ontologies/entityIdentifier"
+  | "https://www.glossarist.org/ontologies/entityCountry"
+  | "https://www.glossarist.org/ontologies/entityStatus"
+  | "https://www.glossarist.org/ontologies/entityValidFrom"
+  | "https://www.glossarist.org/ontologies/entityValidTo"
+  | "https://www.glossarist.org/ontologies/recognizedRole"
+  | "https://www.glossarist.org/ontologies/hasAttestation"
+  | "https://www.glossarist.org/ontologies/attestationCredential"
+  | "https://www.glossarist.org/ontologies/proofSuite"
+  | "https://www.glossarist.org/ontologies/attestationValidFrom"
+  | "https://www.glossarist.org/ontologies/attestationValidTo"
+  | "https://www.glossarist.org/ontologies/statusList"
+  | "https://www.glossarist.org/ontologies/attestationSource"
+  | "https://www.glossarist.org/ontologies/recordedAt"
   | "https://www.glossarist.org/ontologies/provides"
   | "https://www.glossarist.org/ontologies/providedBy"
   | "https://www.glossarist.org/ontologies/refType"
@@ -545,5 +639,57 @@ export type Predicate =
   | "https://www.glossarist.org/ontologies/hasChildSection"
   | "https://www.glossarist.org/ontologies/hasParentSection"
   | "https://www.glossarist.org/ontologies/sectionOrdering"
+  | "https://www.glossarist.org/ontologies/agentName"
+  | "https://www.glossarist.org/ontologies/agentRole"
+  | "https://www.glossarist.org/ontologies/agentEmail"
+  | "https://www.glossarist.org/ontologies/agentUri"
+  | "https://www.glossarist.org/ontologies/hasAffiliation"
+  | "https://www.glossarist.org/ontologies/Unit"
+  | "https://www.glossarist.org/ontologies/QuantityKind"
+  | "https://www.glossarist.org/ontologies/UnitPrefix"
+  | "https://www.glossarist.org/ontologies/Dimension"
+  | "https://www.glossarist.org/ontologies/UnitFactor"
+  | "https://www.glossarist.org/ontologies/UnitConversion"
+  | "https://www.glossarist.org/ontologies/Scale"
+  | "https://www.glossarist.org/ontologies/UnitSystem"
+  | "https://www.glossarist.org/ontologies/unitsId"
+  | "https://www.glossarist.org/ontologies/symbol"
+  | "https://www.glossarist.org/ontologies/quantityType"
+  | "https://www.glossarist.org/ontologies/prefixBase"
+  | "https://www.glossarist.org/ontologies/prefixPower"
+  | "https://www.glossarist.org/ontologies/hasQuantityKind"
+  | "https://www.glossarist.org/ontologies/applicablePrefix"
+  | "https://www.glossarist.org/ontologies/applicableUnit"
+  | "https://www.glossarist.org/ontologies/hasDimension"
+  | "https://www.glossarist.org/ontologies/hasExternalReference"
+  | "https://www.glossarist.org/ontologies/hasCompositionPart"
+  | "https://www.glossarist.org/ontologies/hasSiDerivedBase"
+  | "https://www.glossarist.org/ontologies/hasConversion"
+  | "https://www.glossarist.org/ontologies/hasScale"
+  | "https://www.glossarist.org/ontologies/inUnitSystem"
+  | "https://www.glossarist.org/ontologies/factorUnit"
+  | "https://www.glossarist.org/ontologies/factorPrefix"
+  | "https://www.glossarist.org/ontologies/equivalenceClass"
+  | "https://www.glossarist.org/ontologies/isPrefixed"
+  | "https://www.glossarist.org/ontologies/power"
+  | "https://www.glossarist.org/ontologies/conversionFactor"
+  | "https://www.glossarist.org/ontologies/conversionOffset"
+  | "https://www.glossarist.org/ontologies/acceptable"
+  | "https://www.glossarist.org/ontologies/scaleContinuous"
+  | "https://www.glossarist.org/ontologies/scaleOrdered"
+  | "https://www.glossarist.org/ontologies/scaleLogarithmic"
+  | "https://www.glossarist.org/ontologies/scaleInterval"
+  | "https://www.glossarist.org/ontologies/scaleRatio"
+  | "https://www.glossarist.org/ontologies/scaleOperation"
+  | "https://www.glossarist.org/ontologies/dimensionless"
+  | "https://www.glossarist.org/ontologies/dimensionLength"
+  | "https://www.glossarist.org/ontologies/dimensionMass"
+  | "https://www.glossarist.org/ontologies/dimensionTime"
+  | "https://www.glossarist.org/ontologies/dimensionElectricCurrent"
+  | "https://www.glossarist.org/ontologies/dimensionThermodynamicTemperature"
+  | "https://www.glossarist.org/ontologies/dimensionAmountOfSubstance"
+  | "https://www.glossarist.org/ontologies/dimensionLuminousIntensity"
+  | "https://www.glossarist.org/ontologies/dimensionPlaneAngle"
+  | "https://www.glossarist.org/ontologies/dimensionCurrency"
 ;
 

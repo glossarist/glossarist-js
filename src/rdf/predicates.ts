@@ -112,7 +112,6 @@ export const PRED = {
     "hasPartitiveRelation": "https://www.glossarist.org/ontologies/hasPartitiveRelation",
     "hasGenericRelation": "https://www.glossarist.org/ontologies/hasGenericRelation",
     "comprehensive": "https://www.glossarist.org/ontologies/comprehensive",
-    "hasPartitive": "https://www.glossarist.org/ontologies/hasPartitive",
     "hasGeneric": "https://www.glossarist.org/ontologies/hasGeneric",
     "hasMember": "https://www.glossarist.org/ontologies/hasMember",
     "members": "https://www.glossarist.org/ontologies/hasMember",
@@ -408,7 +407,6 @@ export type Predicate =
   | "https://www.glossarist.org/ontologies/hasPartitiveRelation"
   | "https://www.glossarist.org/ontologies/hasGenericRelation"
   | "https://www.glossarist.org/ontologies/comprehensive"
-  | "https://www.glossarist.org/ontologies/hasPartitive"
   | "https://www.glossarist.org/ontologies/hasGeneric"
   | "https://www.glossarist.org/ontologies/hasMember"
   | "https://www.glossarist.org/ontologies/hasMember"

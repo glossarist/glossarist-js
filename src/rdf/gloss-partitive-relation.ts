@@ -5,7 +5,7 @@
 //   <base>/partitive-relation/<carrying-id>/<comprehensive-id>
 //     rdf:type                       gloss:PartitiveRelation
 //     gloss:comprehensive            <base>/concept/<comprehensive-id>      (named node)
-//     gloss:hasPartitive             <base>/concept/<partitive-id>         (named node, one per member)
+//     gloss:hasMember                <base>/concept/<partitive-id>         (named node, one per member)
 //     gloss:completeness             <.../completeness/complete|partial>   (named node, SKOS)
 //     gloss:criterion                "..."@lang                             (literal, one per language)
 //
@@ -64,7 +64,7 @@ export function* partitiveRelationToQuads(relation: PartitiveRelationLike, { par
     const ref = member?.ref ?? member;
     if (!ref || (!ref.source && !ref.id)) continue;
     const memberUri = conceptRefUri(ref, parentUri);
-    yield quad(s, namedNode(PRED.gloss.hasPartitive), namedNode(memberUri));
+    yield quad(s, namedNode(PRED.gloss.hasMember), namedNode(memberUri));
     yield* partitiveMemberToQuads(member, { memberUri });
   }
 

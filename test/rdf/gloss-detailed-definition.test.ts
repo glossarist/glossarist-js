@@ -138,4 +138,19 @@ describe('detailedDefinitionToQuads', () => {
       );
     });
   });
+
+  describe('definition type', () => {
+    it('emits gloss:hasDefinitionType as the taxonomy IRI when type is set', () => {
+      const def = new DetailedDefinition({ content: 'Genus plus differentiae.', type: 'intensional' });
+      const quads = emittedWith(def, 'hasDefinition');
+      const typeQuad = quads.find(q => q.predicate.value === `${GLOSS}hasDefinitionType`);
+      assert.ok(typeQuad, 'expected gloss:hasDefinitionType');
+      assert.equal(typeQuad.object.value, `${GLOSS}taxonomies/definition-type/intensional`);
+    });
+
+    it('omits gloss:hasDefinitionType when type is null', () => {
+      const def = new DetailedDefinition({ content: 'x' });
+      assert.ok(!emittedWith(def, 'hasDefinition').some(q => q.predicate.value === `${GLOSS}hasDefinitionType`));
+    });
+  });
 });

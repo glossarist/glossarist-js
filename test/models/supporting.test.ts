@@ -304,6 +304,19 @@ describe('DetailedDefinition', () => {
     assert.ok(d.equals(DetailedDefinition.fromJSON(d.toJSON())));
   });
 
+  it('stores and round-trips the ISO 704 definition type', () => {
+    const d = new DetailedDefinition({ content: 'A measurement unit.', type: 'intensional' });
+    assert.equal(d.type, 'intensional');
+    assert.equal(d.toJSON().type, 'intensional');
+    assert.equal(DetailedDefinition.fromJSON(d.toJSON()).type, 'intensional');
+  });
+
+  it('defaults type to null and omits it from toJSON', () => {
+    const d = new DetailedDefinition({ content: 'x' });
+    assert.equal(d.type, null);
+    assert.equal(d.toJSON().type, undefined);
+  });
+
   it('defaults examples to an empty array', () => {
     const d = new DetailedDefinition({ content: 'note' });
     assert.deepEqual(d.examples, []);

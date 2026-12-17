@@ -4,6 +4,9 @@ import { canonicalJson } from '../diff/canonical-json.js';
 
 export interface DetailedDefinitionJson {
   content?: string;
+  /** Definition strategy per ISO 704:2022 §5.3 — intensional (default),
+   *  extensional, partitive or translated. */
+  type?: string | null;
   sources?: ReadonlyArray<unknown>;
   examples?: ReadonlyArray<unknown>;
 }
@@ -15,6 +18,7 @@ export interface WalkTextEntry {
 
 export class DetailedDefinition extends GlossaristModel {
   readonly content: string;
+  readonly type: string | null;
   private readonly _rawSources: ReadonlyArray<unknown>;
   private readonly _rawExamples: ReadonlyArray<unknown>;
   private _sources: ReadonlyArray<Citation> | null = null;
@@ -23,6 +27,7 @@ export class DetailedDefinition extends GlossaristModel {
   constructor(data: DetailedDefinitionJson = {}) {
     super();
     this.content = data.content ?? '';
+    this.type = data.type ?? null;
     this._rawSources = data.sources ?? [];
     this._rawExamples = data.examples ?? [];
   }
@@ -48,6 +53,7 @@ export class DetailedDefinition extends GlossaristModel {
 
   override toJSON(): DetailedDefinitionJson {
     const obj: DetailedDefinitionJson = { content: this.content };
+    if (this.type != null) obj.type = this.type;
     this._serialize(obj as Record<string, unknown>, 'sources', '_sources', '_rawSources');
     this._serialize(obj as Record<string, unknown>, 'examples', '_examples', '_rawExamples');
     return obj;

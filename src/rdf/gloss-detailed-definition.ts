@@ -15,6 +15,8 @@ export type DefinitionRole = 'hasDefinition' | 'hasNote' | 'hasExample' | 'hasSc
 
 interface DetailedDefinitionLike {
   content?: string | null;
+  /** ISO 704:2022 §5.3 definition strategy (intensional, extensional, partitive, translated). */
+  type?: string | null;
   examples?: ReadonlyArray<DetailedDefinitionLike>;
 }
 export type { DetailedDefinitionLike };
@@ -33,6 +35,14 @@ export function* detailedDefinitionToQuads(definition: DetailedDefinitionLike, {
       namedNode(defSubject),
       namedNode(WELL_KNOWN.rdfValue),
       literal(definition.content, language ?? undefined),
+    );
+  }
+
+  if (definition.type) {
+    yield quad(
+      namedNode(defSubject),
+      namedNode(PRED.gloss.definition_type),
+      namedNode(`https://www.glossarist.org/ontologies/taxonomies/definition-type/${definition.type}`),
     );
   }
 

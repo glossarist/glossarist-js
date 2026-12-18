@@ -306,6 +306,7 @@ import 'glossarist/gcr';     // browser-friendly GCR reader (no fs)
 import 'glossarist/concept';  // Node.js filesystem reader
 import 'glossarist/models';   // domain model classes
 import 'glossarist/validators'; // validation framework
+import 'glossarist/term';    // <glossarist-term> web component (framework-free card)
 ```
 
 ## Architecture

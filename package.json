@@ -32,6 +32,10 @@
       "types": "./dist/search/index.d.ts",
       "import": "./dist/search/index.js"
     },
+    "./term": {
+      "types": "./dist/term/glossarist-term.d.ts",
+      "import": "./dist/term/glossarist-term.js"
+    },
     "./validators": {
       "types": "./dist/validators/index.d.ts",
       "import": "./dist/validators/index.js"

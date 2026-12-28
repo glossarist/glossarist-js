@@ -83,7 +83,7 @@ export const RELATION_CATEGORIES: Readonly<Record<CategoryKey, CategoryDefinitio
     label: 'Mapping',
     description: 'SKOS mapping properties for cross-vocabulary alignment.',
     types: Object.freeze([
-      'equivalent', 'close_match',
+      'exact_match', 'equivalent', 'close_match',
       'broad_match', 'narrow_match', 'related_match',
     ]),
   }) as CategoryDefinition,

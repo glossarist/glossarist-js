@@ -25,7 +25,7 @@ export const RELATIONSHIP_TYPES: ReadonlyArray<string> = Object.freeze([
   // ISO 19135 versioning
   'has_version', 'version_of', 'current_version', 'current_version_of',
   // SKOS mapping
-  'equivalent', 'close_match', 'broad_match', 'narrow_match', 'related_match',
+  'exact_match', 'equivalent', 'close_match', 'broad_match', 'narrow_match', 'related_match',
   // Associative (ISO 10241-1 / ISO 25964)
   'see', 'related_concept', 'related_concept_broader', 'related_concept_narrower',
   'references',

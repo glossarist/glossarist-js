@@ -47,6 +47,7 @@ describe('categoryOf', () => {
   });
 
   it('maps SKOS mapping types to "mapping"', () => {
+    assert.equal(categoryOf('exact_match'), 'mapping');
     assert.equal(categoryOf('equivalent'), 'mapping');
     assert.equal(categoryOf('close_match'), 'mapping');
   });

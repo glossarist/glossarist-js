@@ -4,7 +4,8 @@ import { NonVerbalEntity } from '../../src/models/non-verbal-entity.js';
 import { SharedNonVerbalEntity } from '../../src/models/shared-non-verbal-entity.js';
 import { Figure, FigureImage } from '../../src/models/figure.js';
 import { Table } from '../../src/models/table.js';
-import { Formula } from '../../src/models/formula.js';
+import { Formula, FORMULA_NOTATIONS } from '../../src/models/formula.js';
+import { InvalidInputError } from '../../src/errors.js';
 import { ConceptSource } from '../../src/models/concept-source.js';
 
 describe('NonVerbalEntity (base)', () => {
@@ -169,17 +170,37 @@ describe('Table', () => {
 });
 
 describe('Formula', () => {
-  it('stores expression and notation as strings', () => {
+  it('normalizes a bare string expression to the localized map', () => {
     const f = new Formula({ id: 'eq1', expression: 'E=mc^2', notation: 'latex' });
-    assert.equal(f.expression, 'E=mc^2');
+    assert.deepEqual(f.expression, { eng: 'E=mc^2' });
     assert.equal(f.notation, 'latex');
   });
 
+  it('stores a localized expression map', () => {
+    const f = new Formula({ id: 'eq1', expression: { eng: 'E=mc^2', fra: 'E = mc²' }, notation: 'latex' });
+    assert.deepEqual(f.expression, { eng: 'E=mc^2', fra: 'E = mc²' });
+  });
+
   it('round-trips', () => {
-    const f = new Formula({ id: 'eq1', expression: 'x^2', notation: 'mathml' });
+    const f = new Formula({ id: 'eq1', expression: { eng: 'x^2' }, notation: 'mathml' });
     const restored = Formula.fromJSON(f.toJSON());
-    assert.equal(restored.expression, 'x^2');
+    assert.deepEqual(restored.expression, { eng: 'x^2' });
     assert.equal(restored.notation, 'mathml');
+  });
+
+  it('accepts the Plurimath notation vocabulary, including UnitsML', () => {
+    assert.ok(FORMULA_NOTATIONS.includes('unitsml'));
+    assert.ok(FORMULA_NOTATIONS.includes('asciimath'));
+    const f = new Formula({ id: 'eq2', expression: { eng: 'unitsml(kg*m*s^-2)' }, notation: 'unitsml' });
+    assert.equal(f.notation, 'unitsml');
+  });
+
+  it('rejects a notation outside the Plurimath vocabulary', () => {
+    assert.throws(
+      () => new Formula({ id: 'eq3', expression: { eng: 'x' }, notation: 'klingon' }),
+      (err: unknown) => err instanceof InvalidInputError
+        && /Plurimath::Math::VALID_TYPES/.test((err as Error).message),
+    );
   });
 });
 

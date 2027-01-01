@@ -84,7 +84,7 @@ export {
   DetailedDefinition, NonVerbRep, NON_VERBAL_TYPES,
   NonConceptEntity, NonVerbalEntity,
   SharedNonVerbalEntity,
-  Figure, FigureImage, Table, Formula,
+  Figure, FigureImage, Table, Formula, FORMULA_NOTATIONS, isFormulaNotation,
   NonVerbalReference, FigureReference, TableReference, FormulaReference,
   BibliographyEntry, BibliographyData,
   fetchLocalizedString, localizedStringIsEmpty, localizedStringIsPresent,

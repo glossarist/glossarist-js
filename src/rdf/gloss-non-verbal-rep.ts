@@ -9,8 +9,9 @@
 //    (SharedNonVerbalEntity subtypes) — first-class resources with
 //    their own URIs. Carries caption, description, altText, sources,
 //    plus subtype-specific fields (Figure: images + subfigures;
-//    Table: content + format; Formula: expression + notation +
-//    latexForm).
+//    Table: content + format; Formula: localized expression (one
+//    gloss:expression literal per language) + skos:notation (the
+//    FormulaNotation value) + gloss:latexForm when the notation is latex).
 //
 // The dispatch on the entity's `rdfClass()` follows the same OCP
 // pattern as Designation — a new subtype registers without editing
@@ -41,7 +42,7 @@ interface NvrEntity {
   subfigures?: ReadonlyArray<NvrEntity>;
   content?: string | null;
   format?: string | null;
-  expression?: string | null;
+  expression?: Record<string, string> | string | null;
   notation?: string | null;
 }
 
@@ -195,10 +196,32 @@ function* tableQuads(table: NvrEntity, s: ReturnType<typeof namedNode>) {
 }
 
 function* formulaQuads(formula: NvrEntity, s: ReturnType<typeof namedNode>) {
-  if (formula.expression) {
-    yield quad(s, namedNode(PRED.gloss.expression), literal(formula.expression, null));
+  // One gloss:expression literal per language (language-tagged); a legacy
+  // bare string is emitted as a language-less literal.
+  const expressions: Array<[value: string, lang: string | null]> = [];
+  if (typeof formula.expression === 'string') {
+    if (formula.expression) expressions.push([formula.expression, null]);
+  } else if (formula.expression && typeof formula.expression === 'object') {
+    for (const [lang, value] of Object.entries(formula.expression)) {
+      if (typeof value === 'string' && value) expressions.push([value, lang]);
+    }
+  }
+  for (const [value, lang] of expressions) {
+    yield quad(s, namedNode(PRED.gloss.expression), literal(value, lang));
   }
   if (formula.notation) {
-    yield quad(s, namedNode(PRED.gloss.latexForm), literal(formula.notation, XSD_STRING));
+    // The notation vocabulary value — a FormulaNotation (Plurimath
+    // VALID_TYPES: latex, asciimath, mathml, unitsml, ...). Emitted as
+    // skos:notation, never as gloss:latexForm.
+    yield quad(s, namedNode(PRED.skos.notation), literal(formula.notation, XSD_STRING));
+    if (formula.notation === 'latex') {
+      // gloss:latexForm carries the LaTeX form only when the stored
+      // expression already is LaTeX (converting other notations needs a
+      // Plurimath runtime and stays a consumer concern).
+      const latex = expressions.find(([, lang]) => lang === null || lang === 'eng') ?? expressions[0];
+      if (latex) {
+        yield quad(s, namedNode(PRED.gloss.latexForm), literal(latex[0], XSD_STRING));
+      }
+    }
   }
 }

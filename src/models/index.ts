@@ -108,7 +108,8 @@ export type { NonConceptEntityJson, NonVerbalEntityJson } from './non-verbal-ent
 export { SharedNonVerbalEntity } from './shared-non-verbal-entity.js';
 export { Figure, FigureImage } from './figure.js';
 export { Table } from './table.js';
-export { Formula } from './formula.js';
+export { Formula, FORMULA_NOTATIONS, isFormulaNotation } from './formula.js';
+export type { FormulaNotation, LocalizedExpression } from './formula.js';
 export { NonVerbRep, NON_VERBAL_TYPES } from './non-verb-rep.js';
 export { NonVerbalReference } from './non-verbal-reference.js';
 export { FigureReference, TableReference, FormulaReference } from './non-verbal-references.js';

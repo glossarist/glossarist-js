@@ -168,8 +168,8 @@ describe('nonVerbalEntityToQuads — Table', () => {
 });
 
 describe('nonVerbalEntityToQuads — Formula', () => {
-  it('types the entity as gloss:Formula and emits expression + latexForm', () => {
-    const formula = new Formula({ id: 'eq-1', expression: 'E = mc^2', notation: 'E = mc^2' });
+  it('types the entity as gloss:Formula and emits expression, skos:notation and latexForm', () => {
+    const formula = new Formula({ id: 'eq-1', expression: { eng: 'E = mc^2' }, notation: 'latex' });
     const quads = collectQuads(nonVerbalEntityToQuads(formula, BASE_OPTS));
     const types = quads
       .filter(q => q.predicate.value === 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type')
@@ -178,9 +178,40 @@ describe('nonVerbalEntityToQuads — Formula', () => {
 
     const expressions = findQuads(quads, 'https://www.glossarist.org/ontologies/expression').map(q => q.object.value);
     assert.deepEqual(expressions, ['E = mc^2']);
+    assert.equal(findQuads(quads, 'https://www.glossarist.org/ontologies/expression')[0].object.language, 'eng');
+
+    const notation = findQuads(quads, 'http://www.w3.org/2004/02/skos/core#notation').map(q => q.object.value);
+    assert.deepEqual(notation, ['latex']);
 
     const latex = findQuads(quads, 'https://www.glossarist.org/ontologies/latexForm').map(q => q.object.value);
     assert.deepEqual(latex, ['E = mc^2']);
+  });
+
+  it('emits skos:notation but no gloss:latexForm for a non-latex notation', () => {
+    const formula = new Formula({ id: 'eq-2', expression: { eng: 'x^2 + sqrt(y)' }, notation: 'asciimath' });
+    const quads = collectQuads(nonVerbalEntityToQuads(formula, BASE_OPTS));
+    const notation = findQuads(quads, 'http://www.w3.org/2004/02/skos/core#notation').map(q => q.object.value);
+    assert.deepEqual(notation, ['asciimath']);
+    assert.deepEqual(findQuads(quads, 'https://www.glossarist.org/ontologies/latexForm'), []);
+  });
+
+  it('emits a UnitsML formula with skos:notation unitsml', () => {
+    const formula = new Formula({ id: 'eq-3', expression: { eng: 'unitsml(kg*m*s^-2)' }, notation: 'unitsml' });
+    const quads = collectQuads(nonVerbalEntityToQuads(formula, BASE_OPTS));
+    const notation = findQuads(quads, 'http://www.w3.org/2004/02/skos/core#notation').map(q => q.object.value);
+    assert.deepEqual(notation, ['unitsml']);
+    const expressions = findQuads(quads, 'https://www.glossarist.org/ontologies/expression').map(q => q.object.value);
+    assert.deepEqual(expressions, ['unitsml(kg*m*s^-2)']);
+    assert.deepEqual(findQuads(quads, 'https://www.glossarist.org/ontologies/latexForm'), []);
+  });
+
+  it('emits one language-tagged gloss:expression literal per language', () => {
+    const formula = new Formula({ id: 'eq-4', expression: { eng: 'E = mc^2', fra: 'E = mc²' }, notation: 'latex' });
+    const quads = collectQuads(nonVerbalEntityToQuads(formula, BASE_OPTS));
+    const exprs = findQuads(quads, 'https://www.glossarist.org/ontologies/expression')
+      .map(q => [q.object.value, q.object.language])
+      .sort();
+    assert.deepEqual(exprs, [['E = mc^2', 'eng'], ['E = mc²', 'fra']]);
   });
 });
 
